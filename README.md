@@ -93,10 +93,7 @@ une entrée inattendue (emoji, caractères spéciaux) renvoie une liste vide, ja
 - **Tests de bout en bout** : interroger l'API servie par le conteneur Docker, avec le vrai dictionnaire.
 - **Test de performance automatisé** : suivre le temps de recherche dans la CI (pytest-benchmark).
 - **Tests par propriétés** (Hypothesis) : générer des saisies aléatoires pour vérifier qu'aucune ne provoque d'erreur.
-- **Couverture de code** : mesurer avec pytest-cov et l'afficher dans la CI.
-- **Performance** : précalculer dans chaque nœud les premiers résultats (recherche en O(m)
-  au prix de plus de mémoire), ou trier les enfants une fois pour toutes après le chargement.
-- **Encodage** : détection automatique (charset-normalizer) pour accepter d'autres fichiers.
+- **Couverture de code** : mesurer avec pytest-cov et l'afficher dans la CI(au prix de plus de mémoire).
 - **Plusieurs dictionnaires** : choisir le dictionnaire par requête plutôt qu'au démarrage.
 
 
