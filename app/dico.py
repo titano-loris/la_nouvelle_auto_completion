@@ -5,39 +5,37 @@ from pathlib import Path
 
 from app.trie import Trie
 
-# Numéro de dés en début de ligne suivi d'espaces : "11111 abacus" -> "abacus"
-_NUMERO_EN_TETE = re.compile(r"^\d+\s+")
+# Une ligne de données = numéro de dés + espace(s) ou tabulation + terme.
+# Numéro : "11111" (5 lancers d'un dé à 6 faces) ou "1-1-1" (3 lancers d'un dé à 20 faces).
+_LIGNE_DE_DONNEES = re.compile(r"^\d+(?:-\d+)*\s+(?P<terme>.+?)\s*$")
 
 
-def extraire_termes(ligne: str) -> list[str]:
+def extraire_terme(ligne: str) -> str | None:
+    """Renvoie le terme d'une ligne de données, ou None pour un en-tête ou une ligne vide."""
+    correspondance = _LIGNE_DE_DONNEES.match(ligne)
+    if correspondance is None:
+        return None
+    return correspondance.group("terme")
+
+
+def lire_texte(chemin: Path) -> str:
+    """Lit un fichier en UTF-8, ou en Mac Roman si ce n'est pas de l'UTF-8 valide.
+
+    Les listes thématiques de l'EFF (2018) sont encodées en Mac Roman, avec des fins
+    de ligne "\\r" : splitlines() gère toutes les fins de ligne (\\n, \\r\\n, \\r).
     """
-    Extrait le ou les termes d'une ligne EFF, quel que soit son format.
-
-    Formats gérés :
-    - "11111<tab>abacus"           (numéro de dés + terme)
-    - "11111<tab>abacus<tab>"      (variante en colonnes)
-    - "abacus"                     (un terme par ligne)
-    - "11111 abacus"               (numéro séparé par des espaces)
-    Les colonnes purement numériques (numéros de dés) sont ignorées.
-    """
-    if "\t" in ligne:
-        colonnes = ligne.split("\t")
-    else:
-        colonnes = [_NUMERO_EN_TETE.sub("", ligne)]
-
-    termes: list[str] = []
-    for colonne in colonnes:
-        terme = colonne.strip()
-        if terme and not terme.isdigit():
-            termes.append(terme)
-    return termes
+    octets = chemin.read_bytes()
+    try:
+        return octets.decode("utf-8-sig")  # utf-8-sig : ignore un éventuel BOM
+    except UnicodeDecodeError:
+        return octets.decode("mac_roman")
 
 
 def charger_dictionnaire(chemin: Path) -> Trie:
     """Lit un fichier EFF et renvoie un trie contenant tous ses termes."""
     trie = Trie()
-    with chemin.open(encoding="utf-8-sig") as fichier:  # utf-8-sig : ignore un éventuel BOM
-        for ligne in fichier:
-            for terme in extraire_termes(ligne):
-                trie.inserer(terme)
+    for ligne in lire_texte(chemin).splitlines():
+        terme = extraire_terme(ligne)
+        if terme is not None:
+            trie.inserer(terme)
     return trie

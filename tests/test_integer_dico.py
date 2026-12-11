@@ -1,5 +1,7 @@
 #Tests d'intégration pour vérifier que le code marche avec les vraies données de l'exercise.
 
+"""Tests d'intégration sur les vrais dictionnaires EFF du dossier data/."""
+
 from pathlib import Path
 
 import pytest
@@ -24,10 +26,14 @@ def test_dictionnaire_reel(nom_fichier):
     if not chemin.exists():
         pytest.skip(f"{nom_fichier} absent du dossier data/")
 
-    resultats = charger_dictionnaire(chemin).rechercher("a", limite=10)
+    trie = charger_dictionnaire(chemin)
+    resultats = trie.rechercher("a", limite=10)
 
     assert resultats, "aucun terme commençant par 'a'"
     assert resultats == sorted(resultats, key=normaliser), "ordre alphabétique non respecté"
     for terme in resultats:
-        assert not terme.isdigit(), f"numéro de dés pris pour un terme : {terme}"
+        assert not terme[0].isdigit(), f"numéro de dés resté dans le terme : {terme!r}"
         assert "\t" not in terme, f"tabulation restée dans le terme : {terme!r}"
+    # Les phrases d'en-tête ne doivent jamais devenir des termes
+    assert trie.rechercher("this wordlist") == []
+    assert trie.rechercher("the list was created") == []
