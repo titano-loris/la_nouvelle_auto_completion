@@ -1,4 +1,5 @@
 import pytest
+
 from app.trie import Trie
 
 MOTS = ["cryptography", "cryptanalysis", "cryptographic algorithm", "cryptographers", "credit"]

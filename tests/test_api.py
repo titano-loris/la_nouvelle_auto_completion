@@ -1,5 +1,6 @@
 import pytest
 from fastapi.testclient import TestClient
+
 from app import fast_api
 from app.trie import Trie
 

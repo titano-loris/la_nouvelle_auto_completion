@@ -2,7 +2,9 @@
 
 import os
 from pathlib import Path
+
 from fastapi import FastAPI, Query
+
 from app.dico import charger_dictionnaire
 
 DATA = Path(__file__).parent.parent / "data"

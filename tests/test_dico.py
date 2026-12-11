@@ -1,5 +1,7 @@
 from pathlib import Path
+
 import pytest
+
 from app.dico import charger_dictionnaire, extraire_terme
 
 DATA = Path(__file__).parent.parent / "data"
