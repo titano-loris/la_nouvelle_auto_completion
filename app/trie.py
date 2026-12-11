@@ -1,36 +1,34 @@
-"""Arbre de préfixes (trie) pour l'auto-complétion."""
+#Trie (arbre de préfixes) pour l'auto-complétion
 
-from app.normalisation import normaliser
+import unicodedata
+
+
+def normaliser(texte: str) -> str:
+    """Forme utilisée pour comparer les textes : Unicodedata unifié et sans casse.
+    normalize() permet uniformisé les caractéres même s'il arrive en deux morceaux (e + accent).
+    casefold() gére les caractéres spéciaux comme le ß allemand
+    """
+    return unicodedata.normalize("NFC", texte).casefold()
 
 
 class Noeud:
-    """Un nœud du trie : une lettre sur le chemin d'un ou plusieurs mots."""
-
     def __init__(self) -> None:
         self.enfants: dict[str, Noeud] = {}  # lettre -> nœud suivant
         self.mots: list[str] = []  # mots d'origine qui se terminent ici
 
 
 class Trie:
-    """Stocke des mots et retrouve ceux qui commencent par un préfixe donné."""
-
     def __init__(self) -> None:
         self.racine = Noeud()
 
     def inserer(self, mot: str) -> None:
-        """Ajoute un mot au trie. Complexité : O(L), L = longueur du mot."""
-        mot = mot.strip()
-        cle = normaliser(mot)
-        if not cle:
-            return
         noeud = self.racine
-        for lettre in cle:
+        for lettre in normaliser(mot):
             noeud = noeud.enfants.setdefault(lettre, Noeud())
         if mot not in noeud.mots:
             noeud.mots.append(mot)
 
     def rechercher(self, prefixe: str, limite: int = 4) -> list[str]:
-        """Renvoie au plus `limite` mots commençant par `prefixe`, triés alphabétiquement."""
         noeud = self.racine
         for lettre in normaliser(prefixe):
             noeud = noeud.enfants.get(lettre)
@@ -41,12 +39,13 @@ class Trie:
         return resultats
 
     def _collecter(self, noeud: Noeud, resultats: list[str], limite: int) -> None:
-        """Parcours en profondeur dans l'ordre alphabétique, arrêté dès `limite` mots."""
+        # Parcours en profondeur, enfants par ordre alphabétique : les mots sortent
+        # déjà triés, et on s'arrête dès que la limite est atteinte.
         for mot in sorted(noeud.mots):
-            if len(resultats) >= limite:
+            if len(resultats) == limite:
                 return
             resultats.append(mot)
         for lettre in sorted(noeud.enfants):
-            if len(resultats) >= limite:
+            if len(resultats) == limite:
                 return
             self._collecter(noeud.enfants[lettre], resultats, limite)
