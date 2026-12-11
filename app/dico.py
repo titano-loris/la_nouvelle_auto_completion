@@ -10,7 +10,9 @@ LIGNE_EFF = re.compile(r"^\d+(?:-\d+)*\s+(.+?)\s*$")
 
 
 def extraire_terme(ligne: str) -> str | None:
-    """Renvoie le terme de la ligne, ou None (en-tête, ligne vide)."""
+    """ condition qui renvoie le terme s'il y a une correspondance, 
+        sinon "None"
+    """
     resultat = LIGNE_EFF.match(ligne)
     return resultat.group(1) if resultat else None
 

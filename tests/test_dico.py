@@ -26,7 +26,10 @@ def test_fichier_mac_roman(tmp_path):
     fichier.write_bytes(b"FANDOM\xd5s wordlist\r\r1-1-1 limited\r1-1-2 pardon\r")
     assert charger_dictionnaire(fichier).rechercher("") == ["limited", "pardon"]
 
-
+""" sorted(DATA.glob("*.txt")) liste tous les fichiers .txt du dossier data/.
+    ids=lambda f: f.name affiche le nom du fichier dans le rapport de pytest, 
+    plutôt que son chemin complet.
+"""
 @pytest.mark.parametrize("fichier", sorted(DATA.glob("*.txt")), ids=lambda f: f.name)
 def test_vrais_dictionnaires(fichier):
     resultats = charger_dictionnaire(fichier).rechercher("a", limite=10)

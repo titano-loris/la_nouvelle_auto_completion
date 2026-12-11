@@ -12,7 +12,7 @@ trie = charger_dictionnaire(DATA / os.environ.get("DICTIONNAIRE", "eff_large_wor
 
 app = FastAPI(title="Auto-complétion")
 
-
+# Pydantic assure la validation des paramètres via FastAPI
 @app.get("/autocomplete")
 def autocomplete(
     query: str = Query(min_length=1, max_length=100),

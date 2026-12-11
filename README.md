@@ -60,12 +60,6 @@ Les résultats sortent ainsi directement dans l'ordre alphabétique, sans tri fi
 et seule une petite partie de l'arbre est visitée.
 
 
-
-Alternative envisagée : une liste triée avec recherche binaire (`bisect`), en O(log n + k).
-Elle est aussi efficace ici ; le trie a été retenu car il exprime naturellement
-la recherche par préfixe et se prête aux évolutions (pondération par popularité,
-tolérance aux fautes de frappe).
-
 ### Casse et Unicode
 
 Les mots sont indexés sous une forme normalisée (Unicode NFC + `casefold()`),
@@ -84,7 +78,7 @@ Le fichier est lu en UTF-8, puis en Mac Roman si ce n'est pas de l'UTF-8 valide.
 ### Validation des entrées
 
 Les paramètres sont validés par Pydantic (via FastAPI) : `query` de 1 à 100 caractères,
-`limit` de 1 à 50. Une entrée invalide renvoie une erreur **422** explicite ;
+`limit` de 1 à 50. Une entrée invalide renvoie une erreur 422 explicite ;
 une entrée inattendue (emoji, caractères spéciaux) renvoie une liste vide, jamais une erreur 500.
 
 
@@ -92,7 +86,7 @@ une entrée inattendue (emoji, caractères spéciaux) renvoie une liste vide, ja
 
 - **Tests de bout en bout** : interroger l'API servie par le conteneur Docker, avec le vrai dictionnaire.
 - **Test de performance automatisé** : suivre le temps de recherche dans la CI (pytest-benchmark).
-- **Tests par propriétés** (Hypothesis) : générer des saisies aléatoires pour vérifier qu'aucune ne provoque d'erreur.
+- **Tests par propriétés** : générer des saisies aléatoires pour vérifier qu'aucune ne provoque d'erreur.
 - **Couverture de code** : mesurer avec pytest-cov et l'afficher dans la CI(au prix de plus de mémoire).
 - **Plusieurs dictionnaires** : choisir le dictionnaire par requête plutôt qu'au démarrage.
 

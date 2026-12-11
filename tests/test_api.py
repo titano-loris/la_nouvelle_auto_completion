@@ -4,7 +4,10 @@ from fastapi.testclient import TestClient
 from app import fast_api
 from app.trie import Trie
 
-
+""" monkeypatch.setattr(fast_api, "trie", petit_trie) remplace temporairement la variable trie 
+    du module, et remet automatiquement l'original à la fin du test : 
+    pas besoin de nettoyer à la main.
+"""
 @pytest.fixture
 def client(monkeypatch):
     petit_trie = Trie()
